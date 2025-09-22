@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tonalidade dos Hinos</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 2rem;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 0.2rem;
+    }
+    h2 {
+      text-align: center;
+      font-weight: normal;
+      color: #666;
+      margin-bottom: 2rem;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      margin: 0.5rem 0;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+    button.cancel {
+      background-color: #ccc;
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      padding: 0.6rem;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    tr:hover {
+      background-color: #f1f1f1;
+      cursor: pointer;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 400px;
+    }
+    input {
+      width: 100%;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tonalidade dos Hinos</h1>
+  <h2>Jovens</h2>
+  <div class="container">
+    <button onclick="openModal()">Incluir Hino</button>
+    <table id="hinoTable">
+      <thead>
+        <tr><th>Nome do Hino</th><th>Tonalidade</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h3 id="modalTitle">Novo Hino</h3>
+      <input type="text" id="nomeInput" placeholder="Nome do hino" />
+      <input type="text" id="tomInput" placeholder="Tonalidade (ex: C, D, E...)" />
+      <div style="text-align: right;">
+        <button onclick="saveHino()">Salvar</button>
+        <button class="cancel" onclick="closeModal()">Cancelar</button>
+        <button class="cancel" id="deleteBtn" onclick="confirmDelete()" style="display:none;">Apagar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let hinos = [];
+    let editingIndex = null;
+
+    function openModal(index = null) {
+      document.getElementById('modal').style.display = 'flex';
+      editingIndex = index;
+      if (index !== null) {
+        document.getElementById('modalTitle').innerText = 'Editar Hino';
+        document.getElementById('nomeInput').value = hinos[index].nome;
+        document.getElementById('tomInput').value = hinos[index].tom;
+        document.getElementById('deleteBtn').style.display = 'inline-block';
+      } else {
+        document.getElementById('modalTitle').innerText = 'Novo Hino';
+        document.getElementById('nomeInput').value = '';
+        document.getElementById('tomInput').value = '';
+        document.getElementById('deleteBtn').style.display = 'none';
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    function saveHino() {
+      const nome = document.getElementById('nomeInput').value.trim();
+      const tom = document.getElementById('tomInput').value.trim();
+      if (!nome || !tom) return;
+
+      if (editingIndex !== null) {
+        hinos[editingIndex] = { nome, tom };
+      } else {
+        hinos.push({ nome, tom });
+      }
+
+      hinos.sort((a, b) => a.nome.localeCompare(b.nome));
+      renderTable();
+      closeModal();
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector('#hinoTable tbody');
+      tbody.innerHTML = '';
+      hinos.forEach((hino, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${hino.nome}</td><td>${hino.tom}</td>`;
+        row.onclick = () => openModal(index);
+        tbody.appendChild(row);
+      });
+    }
+
+    function confirmDelete() {
+      if (confirm('Tem certeza que deseja apagar esse registro?')) {
+        hinos.splice(editingIndex, 1);
+        renderTable();
+        closeModal();
+      }
+    }
+  </script>
+</body>
+</html>
